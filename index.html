@@ -131,31 +131,34 @@ dialog::backdrop { background: rgba(0,0,0,.5); }
   <div class="dbody">
     <h2>บัญชี</h2>
     <div id="acctIn" hidden>
-      <p>ลงชื่อเข้าใช้เป็น <b id="whoName"></b> <span id="whoMode" class="note"></span></p>
+      <p>ลงชื่อเข้าใช้เป็น <b id="whoName"></b><br><span id="whoMode" class="note"></span></p>
       <div class="row"><button class="btn" id="logout" type="button">ออกจากระบบ</button><button class="btn" data-close type="button">ปิด</button></div>
     </div>
     <div id="acctOut">
-      <div class="tabs" role="tablist">
-        <button class="btn" role="tab" id="tabL" aria-selected="true" type="button">ในเครื่องนี้</button>
-        <button class="btn" role="tab" id="tabG" aria-selected="false" type="button">GitHub</button>
+      <!-- ยืนยันอีเมล (เมื่อตั้งค่า Supabase แล้ว) -->
+      <div id="paneC" hidden>
+        <div id="step1">
+          <p class="note" style="margin-top:0">กรอกชื่อกับอีเมล เราจะส่งรหัสยืนยันให้ทางอีเมล</p>
+          <label for="cname">ชื่อ</label>
+          <input id="cname" type="text" maxlength="30" autocomplete="name">
+          <label for="cmail">อีเมล</label>
+          <input id="cmail" type="text" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false">
+          <div class="row"><button class="btn run" id="sendCode" type="button">ส่งรหัสยืนยัน</button><button class="btn" data-close type="button">ยกเลิก</button></div>
+        </div>
+        <div id="step2" hidden>
+          <p style="margin-top:0">ส่งรหัสไปที่ <b id="sentTo"></b> แล้ว เปิดอีเมลดูตัวเลข แล้วกรอกด้านล่าง</p>
+          <label for="ccode">รหัสยืนยัน</label>
+          <input id="ccode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" spellcheck="false">
+          <p class="note">ถ้าไม่เจอ ดูในกล่องสแปมด้วย รหัสหมดอายุใน 1 ชั่วโมง</p>
+          <div class="row"><button class="btn run" id="verify" type="button">ยืนยัน</button><button class="btn" id="resend" type="button">ส่งรหัสใหม่</button><button class="btn" id="backMail" type="button">เปลี่ยนอีเมล</button></div>
+        </div>
       </div>
-      <div id="paneL">
+      <!-- โหมดในเครื่อง (ใช้เมื่อยังไม่ได้ตั้งค่า Supabase) -->
+      <div id="paneL" hidden>
+        <p class="note warn" style="margin-top:0">ยังไม่ได้เปิดระบบยืนยันอีเมล ตอนนี้ใช้ชื่ออย่างเดียวได้ (เก็บในเครื่องนี้)</p>
         <label for="lname">ตั้งชื่อผู้ใช้</label>
-        <input id="lname" type="text" maxlength="30" placeholder="เช่น ปวริศ">
-        <p class="note">งานเก็บอยู่ในเบราว์เซอร์เครื่องนี้ ไม่ต้องมีรหัสผ่าน แต่งานจะไม่ตามไปเครื่องอื่น ถ้าล้างข้อมูลเบราว์เซอร์งานจะหาย ให้กดดาวน์โหลดเก็บไว้อีกชั้น</p>
+        <input id="lname" type="text" maxlength="30">
         <div class="row"><button class="btn run" id="loginL" type="button">เข้าใช้</button><button class="btn" data-close type="button">ยกเลิก</button></div>
-      </div>
-      <div id="paneG" hidden>
-        <p class="note" style="margin-top:0">งานจะถูกเก็บเป็น Gist ส่วนตัวในบัญชี GitHub ของคุณ เปิดได้จากทุกเครื่อง</p>
-        <ol class="note" style="padding-left:1.2em;margin:6px 0">
-          <li>กด <a href="https://github.com/settings/tokens/new?scopes=gist&description=RunBit%20Studio" target="_blank" rel="noopener">สร้างโทเคน (ติ๊ก gist ไว้ให้แล้ว)</a></li>
-          <li>เลื่อนลงล่างสุด กด Generate token แล้วคัดลอกรหัสที่ขึ้นต้นด้วย ghp_</li>
-          <li>วางที่ช่องด้านล่าง</li>
-        </ol>
-        <label for="gtok">โทเคน GitHub</label>
-        <input id="gtok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
-        <p class="note warn">โทเคนเก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น อย่าส่งให้คนอื่น และอย่าใช้บนเครื่องที่คนอื่นใช้ร่วม</p>
-        <div class="row"><button class="btn run" id="loginG" type="button">เข้าใช้ด้วย GitHub</button><button class="btn" data-close type="button">ยกเลิก</button></div>
       </div>
     </div>
   </div>
@@ -173,6 +176,7 @@ dialog::backdrop { background: rgba(0,0,0,.5); }
 <input type="file" id="filein" accept=".rbt,.bl,.txt,text/plain" hidden>
 <div id="toast" role="status" hidden></div>
 
+<script src="config.js"></script>
 <script>
 /* Runbit ตัวแปลภาษาเวอร์ชันรันในเบราว์เซอร์ (แปลงจาก runbit.py ให้ทำงานเหมือนกัน) */
 (function (root) {
@@ -1209,76 +1213,152 @@ const COLORS = { R: '#e5322d', O: '#f08a1c', Y: '#f5d90a', G: '#2fb344', C: '#22
   document.addEventListener('click', function (e) { var m = $('dlmenu'); if (m.open && !m.contains(e.target)) m.open = false; });
 
   // ---------- บัญชี ----------
-  var profile = jget('rbs.profile', null);
-  var gistIds = {};
-  function setTab(g) {
-    $('tabL').setAttribute('aria-selected', g ? 'false' : 'true'); $('tabG').setAttribute('aria-selected', g ? 'true' : 'false');
-    $('paneL').hidden = g; $('paneG').hidden = !g;
-  }
-  $('tabL').addEventListener('click', function () { setTab(false); });
-  $('tabG').addEventListener('click', function () { setTab(true); });
+  var CFG = window.RUNBIT_CONFIG || {};
+  var CLOUD = !!(CFG.url && CFG.key && /^https:\/\//.test(CFG.url));
+  var BASE = CLOUD ? CFG.url.replace(/\/+$/, '') : '';
+  var session = null, profile = null;
+  if (CLOUD) {
+    session = jget('rbs.session', null);
+    if (session && session.refresh_token) profile = { mode: 'cloud', name: session.name };
+    else session = null;
+  } else { profile = jget('rbs.profile', null); if (profile && profile.mode !== 'local') profile = null; }
+
+  function openDlg(d) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function (b) { b.addEventListener('click', function () { b.closest('dialog').close(); }); });
   function renderAcct() {
     $('acct').textContent = profile ? '👤 ' + profile.name : 'ลงชื่อเข้าใช้';
     $('acctIn').hidden = !profile; $('acctOut').hidden = !!profile;
-    if (profile) { $('whoName').textContent = profile.name; $('whoMode').textContent = profile.mode === 'github' ? '(GitHub)' : '(เก็บในเครื่องนี้)'; }
+    $('paneC').hidden = !CLOUD; $('paneL').hidden = CLOUD;
+    if (profile) {
+      $('whoName').textContent = profile.name;
+      $('whoMode').textContent = CLOUD && session ? session.email + ' (ยืนยันอีเมลแล้ว)' : '(เก็บในเครื่องนี้)';
+    }
   }
-  function openDlg(d) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
-  Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function (b) { b.addEventListener('click', function () { b.closest('dialog').close(); }); });
   $('acct').addEventListener('click', function () { renderAcct(); openDlg($('dAcct')); });
+
+  // โหมดในเครื่อง
   $('loginL').addEventListener('click', function () {
     var n = $('lname').value.trim();
     if (!n) { toast('กรุณาใส่ชื่อก่อน'); return; }
     profile = { mode: 'local', name: n }; sset('rbs.profile', JSON.stringify(profile)); renderAcct(); $('dAcct').close(); toast('สวัสดี ' + n);
   });
-  function gh(path, opt) {
+
+  // ---- เรียก Supabase ผ่าน REST ----
+  function sb(path, opt, bearer) {
     opt = opt || {};
-    opt.headers = Object.assign({ Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + profile.token }, opt.headers || {});
-    return fetch('https://api.github.com' + path, opt).then(function (r) {
-      if (r.status === 401) throw new Error('โทเคนไม่ถูกต้องหรือหมดอายุ ลองออกจากระบบแล้วใส่ใหม่');
-      if (r.status === 403 || r.status === 404) throw new Error('GitHub ไม่อนุญาต (โทเคนต้องติ๊กสิทธิ์ gist) รหัส ' + r.status);
-      if (!r.ok) throw new Error('GitHub ตอบกลับผิดปกติ รหัส ' + r.status);
-      return r.json();
+    var h = { apikey: CFG.key, 'Content-Type': 'application/json' };
+    if (bearer) h.Authorization = 'Bearer ' + bearer;
+    opt.headers = Object.assign(h, opt.headers || {});
+    return fetch(BASE + path, opt).then(function (r) {
+      return r.text().then(function (t) {
+        var body = null; try { body = t ? JSON.parse(t) : null; } catch (e) {}
+        if (!r.ok) {
+          var er = new Error((body && (body.msg || body.error_description || body.message || body.error)) || ('รหัส ' + r.status));
+          er.status = r.status; er.code = body && (body.error_code || body.code); throw er;
+        }
+        return body;
+      });
     });
   }
-  $('loginG').addEventListener('click', function () {
-    var t = $('gtok').value.trim();
-    if (!t) { toast('กรุณาวางโทเคนก่อน'); return; }
-    profile = { mode: 'github', name: '…', token: t };
-    gh('/user').then(function (u) {
-      profile = { mode: 'github', name: u.login, token: t }; sset('rbs.profile', JSON.stringify(profile));
-      $('gtok').value = ''; renderAcct(); $('dAcct').close(); toast('เข้าใช้เป็น ' + u.login);
-    }).catch(function (e) { profile = jget('rbs.profile', null); toast(e.message === 'Failed to fetch' ? 'เชื่อมต่อ GitHub ไม่ได้ ตรวจอินเทอร์เน็ต' : e.message); });
+  function thErr(e) {
+    var m = String(e && e.message || e);
+    if (m === 'Failed to fetch' || /NetworkError|Load failed/i.test(m)) return 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่';
+    if (e && (e.status === 429 || /rate.?limit|too many|seconds/i.test(m))) return 'ขอรหัสบ่อยเกินไป รอสักครู่แล้วลองใหม่';
+    if (/expired|invalid/i.test(m) && /token|otp|code/i.test(m)) return 'รหัสไม่ถูกต้องหรือหมดอายุ';
+    if (/email/i.test(m) && /invalid|valid/i.test(m)) return 'รูปแบบอีเมลไม่ถูกต้อง';
+    return m;
+  }
+  function saveSession(s) {
+    var u = s.user || {}, meta = u.user_metadata || {};
+    session = {
+      access_token: s.access_token, refresh_token: s.refresh_token,
+      expires_at: s.expires_at || (Math.floor(Date.now() / 1000) + (s.expires_in || 3600)),
+      email: u.email || (session && session.email) || '', id: u.id || (session && session.id),
+      name: meta.name || (session && session.name) || String(u.email || 'ผู้ใช้').split('@')[0]
+    };
+    sset('rbs.session', JSON.stringify(session)); profile = { mode: 'cloud', name: session.name };
+  }
+  function token() {
+    if (!session) return Promise.reject(new Error('ยังไม่ได้ลงชื่อเข้าใช้'));
+    if (session.expires_at - 60 > Date.now() / 1000) return Promise.resolve(session.access_token);
+    return sb('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: JSON.stringify({ refresh_token: session.refresh_token }) })
+      .then(function (s) { saveSession(s); return session.access_token; })
+      .catch(function (e) {
+        if (e.status === 400 || e.status === 401) { session = null; profile = null; sdel('rbs.session'); renderAcct(); throw new Error('หมดเวลาลงชื่อเข้าใช้ กรุณาลงชื่อเข้าใช้ใหม่'); }
+        throw e;
+      });
+  }
+
+  // ---- ขั้นตอนยืนยันอีเมล ----
+  var pending = { name: '', email: '' }, cool = 0, coolT = null;
+  function validMail(m) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m); }
+  function startCool() {
+    cool = 60; $('resend').disabled = true;
+    clearInterval(coolT);
+    coolT = setInterval(function () {
+      cool--; $('resend').textContent = cool > 0 ? 'ส่งรหัสใหม่ (' + cool + ')' : 'ส่งรหัสใหม่';
+      if (cool <= 0) { clearInterval(coolT); $('resend').disabled = false; }
+    }, 1000);
+    $('resend').textContent = 'ส่งรหัสใหม่ (60)';
+  }
+  function sendCode(btn) {
+    if (btn) btn.disabled = true;
+    return sb('/auth/v1/otp', { method: 'POST', body: JSON.stringify({ email: pending.email, create_user: true, data: { name: pending.name } }) })
+      .then(function () {
+        $('step1').hidden = true; $('step2').hidden = false; $('sentTo').textContent = pending.email;
+        $('ccode').value = ''; startCool(); $('ccode').focus(); toast('ส่งรหัสแล้ว ตรวจอีเมลของคุณ');
+      })
+      .catch(function (e) { toast(thErr(e)); })
+      .then(function () { if (btn && btn !== $('resend')) btn.disabled = false; });
+  }
+  $('sendCode').addEventListener('click', function () {
+    var n = $('cname').value.trim(), m = $('cmail').value.trim().toLowerCase();
+    if (!n) { toast('กรุณาใส่ชื่อ'); return; }
+    if (!validMail(m)) { toast('รูปแบบอีเมลไม่ถูกต้อง'); return; }
+    pending = { name: n, email: m }; sendCode(this);
   });
-  $('logout').addEventListener('click', function () { profile = null; sdel('rbs.profile'); gistIds = {}; renderAcct(); $('dAcct').close(); toast('ออกจากระบบแล้ว'); });
+  $('resend').addEventListener('click', function () { if (cool <= 0) sendCode(this); });
+  $('backMail').addEventListener('click', function () { $('step2').hidden = true; $('step1').hidden = false; clearInterval(coolT); });
+  $('verify').addEventListener('click', function () {
+    var c = $('ccode').value.replace(/\s+/g, '');
+    if (!/^\d{6,10}$/.test(c)) { toast('กรอกรหัสที่เป็นตัวเลขจากอีเมล'); return; }
+    var btn = this; btn.disabled = true;
+    sb('/auth/v1/verify', { method: 'POST', body: JSON.stringify({ type: 'email', email: pending.email, token: c }) })
+      .then(function (s) {
+        if (!s || !s.access_token) throw new Error('รหัสไม่ถูกต้องหรือหมดอายุ');
+        if (!(s.user && s.user.user_metadata && s.user.user_metadata.name)) s.user = Object.assign({}, s.user, { user_metadata: { name: pending.name } });
+        saveSession(s); clearInterval(coolT);
+        $('step2').hidden = true; $('step1').hidden = false;
+        renderAcct(); $('dAcct').close(); toast('ยืนยันแล้ว สวัสดี ' + session.name);
+      })
+      .catch(function (e) { toast(thErr(e)); })
+      .then(function () { btn.disabled = false; });
+  });
+  $('ccode').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('verify').click(); });
+  $('cmail').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('sendCode').click(); });
+  $('logout').addEventListener('click', function () {
+    var t = session && session.access_token;
+    if (CLOUD && t) sb('/auth/v1/logout', { method: 'POST' }, t).catch(function () {});
+    session = null; profile = null; sdel('rbs.session'); sdel('rbs.profile'); renderAcct(); $('dAcct').close(); toast('ออกจากระบบแล้ว');
+  });
 
   // ---------- บันทึก / งานของฉัน ----------
-  var PFX = 'RunBit Studio: ';
   function localKey() { return 'rbs.proj.' + profile.name; }
-  function listGithub() {
-    return gh('/gists?per_page=100').then(function (arr) {
-      gistIds = {};
-      return arr.filter(function (g) { return g.description && g.description.indexOf(PFX) === 0 && g.files && g.files['main.rbt']; })
-        .map(function (g) { var n = g.description.slice(PFX.length); gistIds[n] = g.id; return { name: n, updated: g.updated_at, id: g.id }; });
-    });
-  }
+  function need() { renderAcct(); openDlg($('dAcct')); }
   function save() {
-    if (!profile) { renderAcct(); openDlg($('dAcct')); toast('ลงชื่อเข้าใช้ก่อนจึงบันทึกงานได้'); return; }
+    if (!profile) { need(); toast('ลงชื่อเข้าใช้ก่อนจึงบันทึกงานได้'); return; }
     var name = ($('pname').value || '').trim() || 'งานใหม่', text = code.value;
     if (profile.mode === 'local') {
       var all = jget(localKey(), {}); all[name] = { code: text, updated: new Date().toISOString() };
       if (!sset(localKey(), JSON.stringify(all))) { toast('บันทึกไม่สำเร็จ (พื้นที่เบราว์เซอร์เต็มหรือถูกปิด) ใช้ดาวน์โหลดแทน'); return; }
-      state.lastSaved = text; toast('บันทึก "' + name + '" แล้ว (ในเครื่องนี้)');
-      return;
+      state.lastSaved = text; toast('บันทึก "' + name + '" แล้ว (ในเครื่องนี้)'); return;
     }
-    toast('กำลังบันทึกไป GitHub…');
-    var p = gistIds[name] ? Promise.resolve() : listGithub();
-    p.then(function () {
-      var files = { 'main.rbt': { content: text || ' ' } };
-      if (gistIds[name]) return gh('/gists/' + gistIds[name], { method: 'PATCH', body: JSON.stringify({ files: files }) });
-      return gh('/gists', { method: 'POST', body: JSON.stringify({ description: PFX + name, public: false, files: files }) })
-        .then(function (g) { gistIds[name] = g.id; });
-    }).then(function () { state.lastSaved = text; toast('บันทึก "' + name + '" ไป GitHub แล้ว'); })
-      .catch(function (e) { toast(e.message === 'Failed to fetch' ? 'เชื่อมต่อ GitHub ไม่ได้' : e.message); });
+    toast('กำลังบันทึก…');
+    token().then(function (t) {
+      return sb('/rest/v1/projects?on_conflict=user_id,name', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify({ name: name, code: text, updated_at: new Date().toISOString() }) }, t);
+    }).then(function () { state.lastSaved = text; toast('บันทึก "' + name + '" ขึ้นคลาวด์แล้ว'); })
+      .catch(function (e) { toast(thErr(e)); });
   }
   $('save').addEventListener('click', save);
   document.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) { e.preventDefault(); save(); } });
@@ -1298,31 +1378,31 @@ const COLORS = { R: '#e5322d', O: '#f08a1c', Y: '#f5d90a', G: '#2fb344', C: '#22
     });
   }
   function showProjects() {
-    if (!profile) { renderAcct(); openDlg($('dAcct')); toast('ลงชื่อเข้าใช้ก่อนจึงดูงานของฉันได้'); return; }
+    if (!profile) { need(); toast('ลงชื่อเข้าใช้ก่อนจึงดูงานของฉันได้'); return; }
     openDlg($('dProj'));
     if (profile.mode === 'local') {
       var all = jget(localKey(), {});
       renderProjects(Object.keys(all).map(function (n) { return { name: n, updated: all[n].updated }; }).sort(function (a, b) { return a.updated < b.updated ? 1 : -1; }));
     } else {
-      $('plist').innerHTML = ''; $('pempty').hidden = true; toast('กำลังโหลดจาก GitHub…');
-      listGithub().then(renderProjects).catch(function (e) { toast(e.message === 'Failed to fetch' ? 'เชื่อมต่อ GitHub ไม่ได้' : e.message); });
+      $('plist').innerHTML = ''; $('pempty').hidden = true;
+      token().then(function (t) { return sb('/rest/v1/projects?select=id,name,updated_at&order=updated_at.desc&limit=200', {}, t); })
+        .then(function (rows) { renderProjects((rows || []).map(function (r) { return { name: r.name, updated: r.updated_at, id: r.id }; })); })
+        .catch(function (e) { toast(thErr(e)); });
     }
   }
   $('mine').addEventListener('click', showProjects);
   function openProject(it) {
     function put(text) { code.value = text; $('pname').value = it.name; state.lastSaved = text; onEdit(); clearErr(); draft(); $('dProj').close(); toast('เปิด "' + it.name + '" แล้ว'); }
     if (profile.mode === 'local') { var a = jget(localKey(), {}); if (a[it.name]) put(a[it.name].code); return; }
-    gh('/gists/' + it.id).then(function (g) {
-      var f = g.files['main.rbt'];
-      if (f && f.truncated && f.raw_url) return fetch(f.raw_url).then(function (r) { return r.text(); }).then(put);
-      put(f ? f.content : '');
-    }).catch(function (e) { toast(e.message); });
+    token().then(function (t) { return sb('/rest/v1/projects?select=code&id=eq.' + encodeURIComponent(it.id), {}, t); })
+      .then(function (rows) { if (rows && rows[0]) put(rows[0].code || ''); else toast('ไม่พบงานนี้'); })
+      .catch(function (e) { toast(thErr(e)); });
   }
   function delProject(it) {
     if (!confirm('ลบ "' + it.name + '" ถาวรใช่ไหม?')) return;
     if (profile.mode === 'local') { var a = jget(localKey(), {}); delete a[it.name]; sset(localKey(), JSON.stringify(a)); showProjects(); return; }
-    gh('/gists/' + it.id, { method: 'DELETE' }).catch(function (e) { if (!/204/.test(e.message)) throw e; }).then(function () { delete gistIds[it.name]; showProjects(); })
-      .catch(function (e) { toast(e.message); });
+    token().then(function (t) { return sb('/rest/v1/projects?id=eq.' + encodeURIComponent(it.id), { method: 'DELETE' }, t); })
+      .then(showProjects).catch(function (e) { toast(thErr(e)); });
   }
 
   // ---------- เริ่มต้น ----------
