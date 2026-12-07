@@ -1,0 +1,1339 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Runbit Studio: เขียนและรันโค้ดภาษารันบิตในเบราว์เซอร์ มีช่องรับค่า Ipt ในหน้าผลลัพธ์ กริดพิกเซล และเก็บงานได้">
+<title>Runbit Studio</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+:root {
+  --bg: #eef1f4; --surface: #ffffff; --code-bg: #e2e7ec; --fg: #14202b; --muted: #55636f;
+  --line: #c9d1d9; --accent: #c12a22; --accent-ink: #ffffff; --term: #10171e; --term-fg: #e5eaef; --term-dim: #8fa0ae;
+  --cell-off: #1d2630; --cell-line: #2b3641; --ok: #1f7a3a;
+  --font-body: "IBM Plex Sans Thai", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", "IBM Plex Sans Thai", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1419; --surface: #171e26; --code-bg: #1d2630; --fg: #e5eaef; --muted: #98a6b3; --line: #2b3641;
+    --accent: #ff5a4d; --accent-ink: #1a0504; --term: #0a0e12; --ok: #5ed483; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.5;
+  padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); }
+button, select, input, textarea { font: inherit; color: inherit; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; padding-block: 12px; border-bottom: 1px solid var(--line); }
+.brand { font-family: var(--font-mono); font-weight: 700; letter-spacing: -.02em; font-size: 20px; }
+.brand b { color: var(--accent); }
+.brand span { font-family: var(--font-body); font-weight: 500; font-size: 14px; color: var(--muted); letter-spacing: 0; margin-left: 6px; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tools a { color: var(--muted); font-size: 14px; }
+.btn { padding: 7px 14px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-size: 14px; line-height: 1.4; text-decoration: none; display: inline-block; }
+.btn:hover { border-color: var(--accent); }
+.btn:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn.run { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; padding-inline: 18px; }
+select.btn { max-width: 170px; }
+#pname { width: 150px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); font-size: 14px; }
+details.menu { position: relative; }
+details.menu summary { list-style: none; }
+details.menu summary::-webkit-details-marker { display: none; }
+details.menu .pop { position: absolute; right: 0; top: calc(100% + 4px); z-index: 5; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; min-width: 210px; padding: 4px; box-shadow: 0 6px 20px rgba(0,0,0,.18); }
+details.menu .pop button { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 9px 10px; border-radius: 4px; cursor: pointer; }
+details.menu .pop button:hover { background: var(--code-bg); }
+main { display: grid; gap: 12px; padding-block: 12px 24px; grid-template-columns: 1fr; }
+@media (min-width: 900px) {
+  main { grid-template-columns: 1fr 1fr; height: calc(100dvh - 66px); padding-bottom: 12px; }
+  .pane { min-height: 0; }
+}
+.pane { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); overflow: hidden; min-width: 0; }
+.ph { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--code-bg); font-size: 14px; font-weight: 500; }
+.ph small { color: var(--muted); font-weight: 400; }
+.edwrap { display: flex; flex: 1; min-height: 320px; background: var(--surface); }
+#gut { flex: none; width: 3.2em; padding: 12px 8px 12px 0; text-align: right; font-family: var(--font-mono); font-size: 15px; line-height: 24px; color: var(--muted); background: var(--code-bg); overflow: hidden; user-select: none; white-space: pre; }
+#gut .e { color: var(--accent-ink); background: var(--accent); font-weight: 700; display: block; }
+#gut div { display: block; }
+#code { flex: 1; min-width: 0; border: 0; resize: none; padding: 12px; font-family: var(--font-mono); font-size: 15px; line-height: 24px; white-space: pre; overflow: auto; background: transparent; tab-size: 2; }
+#code:focus { outline: none; }
+.right { display: flex; flex-direction: column; min-height: 0; }
+#term { flex: 1; min-height: 220px; overflow: auto; background: var(--term); color: var(--term-fg); font-family: var(--font-mono); font-size: 15px; line-height: 1.6; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+#term .err { color: #ff8a80; }
+#term .dim { color: var(--term-dim); }
+#tin { background: transparent; border: 0; border-bottom: 1px solid var(--term-dim); color: #ffd166; font: inherit; width: 14em; max-width: 70%; padding: 0 2px; outline: none; }
+#tin:focus { border-bottom-color: #ffd166; }
+#gridbox { border-top: 1px solid var(--line); padding: 10px 12px 12px; background: var(--surface); }
+#gridbox .gh { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+#cv { display: block; max-width: 100%; height: auto; border: 1px solid var(--cell-line); background: var(--cell-off); image-rendering: pixelated; touch-action: manipulation; }
+dialog { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--fg); padding: 0; width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); }
+dialog::backdrop { background: rgba(0,0,0,.5); }
+.dbody { padding: 16px 18px 18px; }
+.dbody h2 { margin: 0 0 8px; font-size: 1.2rem; }
+.dbody label { display: block; font-size: 14px; color: var(--muted); margin: 12px 0 4px; }
+.dbody input[type=text], .dbody input[type=password] { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
+.tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+.tabs button { flex: 1; }
+.tabs button[aria-selected=true] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.note { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+.note.warn { color: var(--accent); }
+.row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.plist { list-style: none; margin: 0; padding: 0; max-height: 50dvh; overflow: auto; }
+.plist li { display: flex; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.plist li span { flex: 1; overflow-wrap: anywhere; }
+.plist li small { color: var(--muted); display: block; }
+#toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 9px 16px; border-radius: 99px; font-size: 14px; max-width: calc(100vw - 24px); z-index: 20; }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="brand">Run<b>bit</b><span>Studio</span></div>
+  <div class="tools">
+    <select id="examples" class="btn" aria-label="ตัวอย่างโค้ด"><option value="">ตัวอย่าง…</option></select>
+    <input id="pname" type="text" value="งานใหม่" aria-label="ชื่อโปรเจกต์" maxlength="60">
+    <button class="btn" id="save" type="button">บันทึก</button>
+    <button class="btn" id="mine" type="button">งานของฉัน</button>
+    <details class="menu" id="dlmenu">
+      <summary class="btn">ดาวน์โหลด ▾</summary>
+      <div class="pop">
+        <button type="button" id="dlcode">ไฟล์โค้ด (.rbt)</button>
+        <button type="button" id="dlout">ผลลัพธ์เป็นข้อความ (.txt)</button>
+        <button type="button" id="openbtn">เปิดไฟล์จากเครื่อง…</button>
+      </div>
+    </details>
+    <button class="btn" id="acct" type="button">ลงชื่อเข้าใช้</button>
+    <a href="docs.html">คู่มือ</a>
+  </div>
+</header>
+
+<main>
+  <section class="pane" aria-label="เขียนโค้ด">
+    <div class="ph"><span>โค้ด <small>Ctrl+Enter = รัน</small></span><button class="btn run" id="run" type="button">▶ รัน</button></div>
+    <div class="edwrap">
+      <div id="gut" aria-hidden="true"></div>
+      <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="โค้ดรันบิต"></textarea>
+    </div>
+  </section>
+
+  <section class="pane right" aria-label="ผลลัพธ์">
+    <div class="ph"><span>ผลลัพธ์ <small>พิมพ์ค่า Ipt ตรงนี้ได้เลย</small></span><button class="btn" id="clear" type="button">ล้าง</button></div>
+    <div id="term" role="log" aria-live="polite"><span id="tout" class="dim">กด ▶ รัน เพื่อเริ่ม</span><span id="inl" hidden><input id="tin" type="text" aria-label="ใส่ค่าให้ Ipt แล้วกด Enter" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send"></span></div>
+    <div id="gridbox" hidden>
+      <div class="gh"><span>กริดพิกเซล</span><span id="coord">แตะที่ช่องเพื่อดูตำแหน่ง</span></div>
+      <canvas id="cv" aria-label="กริดพิกเซลที่วาดด้วย Px"></canvas>
+    </div>
+  </section>
+</main>
+
+<dialog id="dAcct">
+  <div class="dbody">
+    <h2>บัญชี</h2>
+    <div id="acctIn" hidden>
+      <p>ลงชื่อเข้าใช้เป็น <b id="whoName"></b> <span id="whoMode" class="note"></span></p>
+      <div class="row"><button class="btn" id="logout" type="button">ออกจากระบบ</button><button class="btn" data-close type="button">ปิด</button></div>
+    </div>
+    <div id="acctOut">
+      <div class="tabs" role="tablist">
+        <button class="btn" role="tab" id="tabL" aria-selected="true" type="button">ในเครื่องนี้</button>
+        <button class="btn" role="tab" id="tabG" aria-selected="false" type="button">GitHub</button>
+      </div>
+      <div id="paneL">
+        <label for="lname">ตั้งชื่อผู้ใช้</label>
+        <input id="lname" type="text" maxlength="30" placeholder="เช่น ปวริศ">
+        <p class="note">งานเก็บอยู่ในเบราว์เซอร์เครื่องนี้ ไม่ต้องมีรหัสผ่าน แต่งานจะไม่ตามไปเครื่องอื่น ถ้าล้างข้อมูลเบราว์เซอร์งานจะหาย ให้กดดาวน์โหลดเก็บไว้อีกชั้น</p>
+        <div class="row"><button class="btn run" id="loginL" type="button">เข้าใช้</button><button class="btn" data-close type="button">ยกเลิก</button></div>
+      </div>
+      <div id="paneG" hidden>
+        <p class="note" style="margin-top:0">งานจะถูกเก็บเป็น Gist ส่วนตัวในบัญชี GitHub ของคุณ เปิดได้จากทุกเครื่อง</p>
+        <ol class="note" style="padding-left:1.2em;margin:6px 0">
+          <li>กด <a href="https://github.com/settings/tokens/new?scopes=gist&description=RunBit%20Studio" target="_blank" rel="noopener">สร้างโทเคน (ติ๊ก gist ไว้ให้แล้ว)</a></li>
+          <li>เลื่อนลงล่างสุด กด Generate token แล้วคัดลอกรหัสที่ขึ้นต้นด้วย ghp_</li>
+          <li>วางที่ช่องด้านล่าง</li>
+        </ol>
+        <label for="gtok">โทเคน GitHub</label>
+        <input id="gtok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <p class="note warn">โทเคนเก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น อย่าส่งให้คนอื่น และอย่าใช้บนเครื่องที่คนอื่นใช้ร่วม</p>
+        <div class="row"><button class="btn run" id="loginG" type="button">เข้าใช้ด้วย GitHub</button><button class="btn" data-close type="button">ยกเลิก</button></div>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dProj">
+  <div class="dbody">
+    <h2>งานของฉัน</h2>
+    <ul class="plist" id="plist"></ul>
+    <p class="note" id="pempty" hidden>ยังไม่มีงานที่บันทึกไว้</p>
+    <div class="row"><button class="btn" data-close type="button">ปิด</button></div>
+  </div>
+</dialog>
+
+<input type="file" id="filein" accept=".rbt,.bl,.txt,text/plain" hidden>
+<div id="toast" role="status" hidden></div>
+
+<script>
+/* Runbit ตัวแปลภาษาเวอร์ชันรันในเบราว์เซอร์ (แปลงจาก runbit.py ให้ทำงานเหมือนกัน) */
+(function (root) {
+  'use strict';
+
+  class RunbitError extends Error {
+    constructor(msg, line, col) {
+      super(msg);
+      this.msg = msg;
+      this.line = line == null ? null : line;
+      this.col = col == null ? null : col;
+    }
+  }
+  class ReturnSignal { constructor(value) { this.value = value; } }
+  class Tuple { constructor(items) { this.items = items; } }
+
+  const KEYWORDS = new Set(['ipt', 'dy', 'btd', 'dty', 'cr', 'not', 'bit', 'bits',
+    'and', 'or', 'xor', 'if', 'else', 'loop', 'def', 'ret', 'mr', 'px', 'gd']);
+  const GATES = ['and', 'or', 'xor'];
+  const FUNCS = ['ipt', 'dy', 'btd', 'dty', 'cr', 'not', 'bit', 'bits', 'mr', 'px', 'gd'];
+const COLORS = { R: '#e5322d', O: '#f08a1c', Y: '#f5d90a', G: '#2fb344', C: '#22c5d6', B: '#2f6fed', P: '#8b5cf6', M: '#ec4899', N: '#8b5a2b', W: '#f5f5f5', K: '#111111', A: '#8a949e' };
+  const TRUE_W = 'จริง', FALSE_W = 'เท็จ';
+  const MAX_LOOP = 1000000;
+
+  // ---------- ตัวช่วยเรื่องตัวอักษรและตัวเลข ----------
+  const RE_L = /^\p{L}$/u, RE_N = /^\p{N}$/u, RE_ND = /^\p{Nd}$/u, RE_M = /^\p{M}$/u;
+  const isAlpha = (c) => RE_L.test(c);
+  const isDigit = (c) => RE_ND.test(c);
+  const isAlnum = (c) => RE_L.test(c) || RE_N.test(c);
+  const isMark = (c) => RE_M.test(c);
+
+  function digitVal(ch) {
+    const cp = ch.codePointAt(0);
+    let s = cp;
+    while (s > 0 && RE_ND.test(String.fromCodePoint(s - 1))) s--;
+    return (cp - s) % 10;
+  }
+  function normDigits(str) {
+    let o = '';
+    for (const ch of str) {
+      if (ch >= '0' && ch <= '9') o += ch;
+      else if (RE_ND.test(ch)) o += String(digitVal(ch));
+      else o += ch;
+    }
+    return o;
+  }
+  // เหมือน int(text) ของ Python (คืน BigInt หรือ null)
+  function pyInt(text) {
+    let t = normDigits(text);
+    if (!/^[+-]?\d+(?:_\d+)*$/.test(t)) return null;
+    const neg = t[0] === '-';
+    t = t.replace(/^[+-]/, '').replace(/_/g, '');
+    const v = BigInt(t);
+    return neg ? -v : v;
+  }
+  // เหมือน float(text) ของ Python (คืน Number หรือ null)
+  function pyFloat(text) {
+    const t = normDigits(text);
+    if (/^[+-]?(inf|infinity|nan)$/i.test(t)) {
+      const low = t.replace(/^[+-]/, '').toLowerCase();
+      if (low === 'nan') return NaN;
+      return t[0] === '-' ? -Infinity : Infinity;
+    }
+    if (!/^[+-]?(?:\d+(?:_\d+)*(?:\.(?:\d+(?:_\d+)*)?)?|\.\d+(?:_\d+)*)(?:[eE][+-]?\d+(?:_\d+)*)?$/.test(t)) return null;
+    return Number(t.replace(/_/g, ''));
+  }
+  function parseBase(digits, base) {
+    const d = normDigits(digits);
+    const re = base === 2 ? /^[01]+$/ : base === 8 ? /^[0-7]+$/ : /^[0-9a-fA-F]+$/;
+    if (!re.test(d)) return null;
+    return BigInt((base === 2 ? '0b' : base === 8 ? '0o' : '0x') + d);
+  }
+  // int(t, 0) / int(t, 2) ของ BtD
+  function parseBtdText(t0) {
+    let t = t0.trim();
+    let neg = false;
+    if (t[0] === '+' || t[0] === '-') { neg = t[0] === '-'; t = t.slice(1); }
+    const low = t.toLowerCase();
+    let base = 2, body = t;
+    if (low.startsWith('0x') || low.startsWith('0o') || low.startsWith('0b')) {
+      base = { x: 16, o: 8, b: 2 }[low[1]];
+      body = t.slice(2);
+      if (body[0] === '_') body = body.slice(1);
+    }
+    const re = base === 2 ? /^[01]+(?:_[01]+)*$/ : base === 8 ? /^[0-7]+(?:_[0-7]+)*$/ : /^[0-9a-fA-F]+(?:_[0-9a-fA-F]+)*$/;
+    const nb = normDigits(body);
+    if (!re.test(nb)) return null;
+    const v = BigInt((base === 2 ? '0b' : base === 8 ? '0o' : '0x') + nb.replace(/_/g, ''));
+    return neg ? -v : v;
+  }
+
+  // ---------- ค่าและการแสดงผล ----------
+  function stripZeros(s) {
+    if (s.indexOf('.') >= 0) { s = s.replace(/0+$/, ''); s = s.replace(/\.$/, ''); }
+    return s;
+  }
+  function fmtG12(v) {
+    if (Number.isNaN(v)) return 'nan';
+    if (!Number.isFinite(v)) return v < 0 ? '-inf' : 'inf';
+    if (v === 0) return Object.is(v, -0) ? '-0' : '0';
+    const parts = v.toExponential(11).split('e');
+    const e = parseInt(parts[1], 10);
+    if (e < -4 || e >= 12) {
+      return stripZeros(parts[0]) + 'e' + (e < 0 ? '-' : '+') + String(Math.abs(e)).padStart(2, '0');
+    }
+    return stripZeros(v.toFixed(Math.max(0, 11 - e)));
+  }
+  function fmt(v) {
+    if (v === null || v === undefined) return '';
+    if (v instanceof Tuple) return v.items.map(fmt).join(' ');
+    if (Array.isArray(v)) return v.map(fmt).join(' ');
+    if (typeof v === 'boolean') return v ? TRUE_W : FALSE_W;
+    if (typeof v === 'bigint') return v.toString();
+    if (typeof v === 'number') {
+      if (Number.isInteger(v) && Math.abs(v) < 1e15) return String(v === 0 ? 0 : v);
+      return fmtG12(v);
+    }
+    return String(v);
+  }
+  function truthy(v) {
+    if (v === null || v === undefined) return false;
+    if (typeof v === 'string') return v.length > 0;
+    if (typeof v === 'bigint') return v !== 0n;
+    if (typeof v === 'number') return v !== 0;
+    if (typeof v === 'boolean') return v;
+    if (Array.isArray(v)) return v.length > 0;
+    if (v instanceof Tuple) return v.items.length > 0;
+    return true;
+  }
+  const isNum = (x) => typeof x === 'bigint' || typeof x === 'number' || typeof x === 'boolean';
+  function numEq(a, b) {
+    if (typeof a === 'boolean') a = a ? 1n : 0n;
+    if (typeof b === 'boolean') b = b ? 1n : 0n;
+    if (typeof a === 'bigint' && typeof b === 'bigint') return a === b;
+    return Number(a) === Number(b);
+  }
+  function equal(a, b) {
+    const as = typeof a === 'string', bs = typeof b === 'string';
+    if (as !== bs) return false;
+    if (as) return a === b;
+    if (isNum(a) && isNum(b)) return numEq(a, b);
+    if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((x, i) => equal(x, b[i]));
+    if (a instanceof Tuple && b instanceof Tuple) return a.items.length === b.items.length && a.items.every((x, i) => equal(x, b.items[i]));
+    return false;
+  }
+  const isSeq = (v) => v instanceof Tuple || Array.isArray(v);
+
+  // ---------- Tokenizer ----------
+  function Tok(kind, value, line, col, ecol) { return { kind, value, line, col, ecol }; }
+
+  function tokenize(src) {
+    const S = Array.from(src), n = S.length;
+    const toks = [];
+    let i = 0, line = 1, ls = 0;
+    while (i < n) {
+      const c = S[i];
+      if (c === '\n') { line++; i++; ls = i; continue; }
+      if (c === ' ' || c === '\t' || c === '\r') { i++; continue; }
+      if (c === '#') { while (i < n && S[i] !== '\n') i++; continue; }
+      const col = i - ls + 1;
+
+      // จุดคั่นตำแหน่งในกล่อง [X.0] (จุดต้องติดหลังชื่อตัวแปร)
+      if (c === '.' && toks.length && toks[toks.length - 1].kind === 'ID' && i > 0
+          && !' \t\r\n'.includes(S[i - 1]) && i + 1 < n && (isAlnum(S[i + 1]) || S[i + 1] === '_')) {
+        toks.push(Tok('OP', '.', line, col, col + 1));
+        i++;
+        continue;
+      }
+
+      // ตัวเลข
+      if (isDigit(c) || (c === '.' && i + 1 < n && isDigit(S[i + 1]))) {
+        if (c === '0' && i + 1 < n && 'bBxXoO'.includes(S[i + 1])) {
+          const base = { b: 2, x: 16, o: 8 }[S[i + 1].toLowerCase()];
+          let k = i + 2;
+          while (k < n && isAlnum(S[k])) k++;
+          const val = parseBase(S.slice(i + 2, k).join(''), base);
+          if (val === null) throw new RunbitError(`เลขฐานไม่ถูกต้อง '${S.slice(i, k).join('')}'`, line, col);
+          toks.push(Tok('NUM', val, line, col, k - ls + 1));
+          i = k;
+          continue;
+        }
+        let j = i;
+        while (j < n && (isDigit(S[j]) || S[j] === '.')) j++;
+        const text = S.slice(i, j).join('');
+        const norm = normDigits(text);
+        let val;
+        if (text.includes('.')) {
+          if (!/^(?:\d+\.?\d*|\.\d+)$/.test(norm)) throw new RunbitError(`รูปแบบตัวเลขไม่ถูกต้อง '${text}'`, line, col);
+          val = Number(norm);
+        } else {
+          val = BigInt(norm);
+        }
+        if (j < n && (isAlpha(S[j]) || S[j] === '_')) {
+          throw new RunbitError('ตัวเลขติดกับตัวอักษร (ลืมเว้นวรรคหรือใส่เครื่องหมายหรือเปล่า?)', line, col);
+        }
+        toks.push(Tok('NUM', val, line, col, j - ls + 1));
+        i = j;
+        continue;
+      }
+
+      // ข้อความ "..."
+      if (c === '"' || c === '“' || c === '”') {
+        let j = i + 1;
+        const buf = [];
+        for (;;) {
+          if (j >= n || S[j] === '\n') throw new RunbitError('ข้อความไม่ได้ปิดด้วยเครื่องหมายคำพูด "', line, col);
+          const d = S[j];
+          if (d === '\\' && j + 1 < n) {
+            const e = S[j + 1];
+            const esc = { n: '\n', t: '\t', '"': '"', '\\': '\\' };
+            buf.push(Object.prototype.hasOwnProperty.call(esc, e) ? esc[e] : e);
+            j += 2;
+            continue;
+          }
+          if (d === '"' || d === '“' || d === '”') break;
+          buf.push(d);
+          j++;
+        }
+        toks.push(Tok('STR', buf.join(''), line, col, j - ls + 2));
+        i = j + 1;
+        continue;
+      }
+
+      // ชื่อ / คีย์เวิร์ด
+      if (isAlpha(c) || c === '_') {
+        let j = i + 1;
+        while (j < n && (isAlnum(S[j]) || S[j] === '_' || isMark(S[j]))) j++;
+        toks.push(Tok('ID', S.slice(i, j).join(''), line, col, j - ls + 1));
+        i = j;
+        continue;
+      }
+
+      // เครื่องหมายเปรียบเทียบ
+      if (c === '=') {
+        if (i + 1 < n && S[i + 1] === 'X') {
+          let k = i + 2;
+          if (!(k < n && (isAlnum(S[k]) || S[k] === '_' || isMark(S[k])))) {
+            while (k < n && (S[k] === ' ' || S[k] === '\t')) k++;
+            if (k < n && (isAlnum(S[k]) || '_"“”(.'.includes(S[k]))) {
+              toks.push(Tok('NE', '=X', line, col, col + 2));
+              i += 2;
+              continue;
+            }
+          }
+        }
+        toks.push(Tok('EQ', '=', line, col, col + 1));
+        i++;
+        continue;
+      }
+      if (c === '≠') { toks.push(Tok('NE', '≠', line, col, col + 1)); i++; continue; }
+      if ('+-*/(){}[];,'.includes(c)) { toks.push(Tok('OP', c, line, col, col + 1)); i++; continue; }
+      throw new RunbitError(`ไม่รู้จักอักขระ '${c}'`, line, col);
+    }
+    toks.push(Tok('EOF', null, line, i - ls + 1, i - ls + 1));
+    return toks;
+  }
+
+  // ---------- Parser ----------
+  const _desc = (t) => (t.kind === 'EOF' ? 'จบโปรแกรม' : `'${t.value}'`);
+
+  class Parser {
+    constructor(toks) { this.t = toks; this.p = 0; }
+    cur() { return this.t[this.p]; }
+    peek(k = 1) { return this.t[Math.min(this.p + k, this.t.length - 1)]; }
+    nxt() { const tok = this.t[this.p]; if (tok.kind !== 'EOF') this.p++; return tok; }
+    kw(tok) {
+      tok = tok || this.cur();
+      if (tok.kind === 'ID' && KEYWORDS.has(tok.value.toLowerCase())) return tok.value.toLowerCase();
+      return null;
+    }
+    isOp(v) { const c = this.cur(); return c.kind === 'OP' && c.value === v; }
+    err(msg, tok) { tok = tok || this.cur(); throw new RunbitError(msg, tok.line, tok.col); }
+    expectOp(v, msg, tok) { if (!this.isOp(v)) this.err(msg, tok); return this.nxt(); }
+
+    parseProgram() {
+      const stmts = [];
+      while (this.cur().kind !== 'EOF') {
+        if (this.isOp(';')) { this.nxt(); continue; }
+        if (this.isOp('}')) this.err('มี } เกินมา โดยไม่มี { คู่กัน');
+        stmts.push(this.parseStmt());
+      }
+      return stmts;
+    }
+    parseBlock() {
+      const o = this.cur();
+      if (!this.isOp('{')) this.err(`ต้องมีบล็อก { ... } ต่อจากตรงนี้ แต่เจอ ${_desc(o)}`);
+      this.nxt();
+      const stmts = [];
+      while (!this.isOp('}')) {
+        if (this.cur().kind === 'EOF') this.err('ขาด } สำหรับปิดบล็อกที่เปิดไว้ตรงนี้', o);
+        if (this.isOp(';')) { this.nxt(); continue; }
+        stmts.push(this.parseStmt());
+      }
+      this.nxt();
+      return stmts;
+    }
+    parseStmt() {
+      const c = this.cur(), k = this.kw();
+      if (k === 'if') return this.parseIf();
+      if (k === 'loop') return this.parseLoop();
+      if (k === 'def') return this.parseDef();
+      if (k === 'else') this.err('Else ต้องอยู่ต่อจากบล็อกของ If เท่านั้น');
+      let multi = null;
+      if (c.kind === 'ID' && k === null && this.peek().kind === 'OP' && this.peek().value === ',') multi = this.tryMultiNames();
+      let node;
+      if (k === 'ret') {
+        this.nxt();
+        if (!this.isOp('(')) this.err('หลัง Ret ต้องมีวงเล็บ เช่น Ret (S, C);');
+        node = ['ret', this.parseArgs(false), c];
+      } else if (multi) {
+        const names = multi[0], eqI = multi[1];
+        this.p = eqI + 1;
+        node = ['massign', names, this.parseExpr(), c];
+      } else if (c.kind === 'ID' && k === null && this.peek().kind === 'EQ') {
+        if (c.value === TRUE_W || c.value === FALSE_W) this.err(`'${c.value}' เป็นคำสงวน ใช้เป็นชื่อตัวแปรไม่ได้`);
+        this.nxt();
+        this.nxt();
+        node = ['assign', c.value, this.parseExpr(), c];
+      } else {
+        node = ['expr', this.parseExpr(), c];
+      }
+      if (this.isOp(';')) {
+        this.nxt();
+      } else {
+        const prev = this.p ? this.t[this.p - 1] : c;
+        throw new RunbitError('ขาดเครื่องหมาย ; ท้ายคำสั่ง', prev.line, prev.ecol);
+      }
+      return node;
+    }
+    plainName(t) { return t.kind === 'ID' && this.kw(t) === null && t.value !== TRUE_W && t.value !== FALSE_W; }
+    tryMultiNames() {
+      let j = this.p;
+      const names = [];
+      for (;;) {
+        const t = this.t[Math.min(j, this.t.length - 1)];
+        if (!this.plainName(t)) return null;
+        names.push(t.value);
+        const nx = this.t[Math.min(j + 1, this.t.length - 1)];
+        if (nx.kind === 'OP' && nx.value === ',') { j += 2; continue; }
+        if (nx.kind === 'EQ' && names.length >= 2) return [names, j + 1];
+        return null;
+      }
+    }
+    parseDef() {
+      const tok = this.nxt();
+      const name = this.cur();
+      if (!this.plainName(name)) this.err('หลัง Def ต้องตามด้วยชื่อชุดคำสั่ง เช่น Def FullAdder (A, B, C) { ... }');
+      this.nxt();
+      this.expectOp('(', `หลังชื่อ ${name.value} ต้องมีวงเล็บรายชื่อค่าที่รับ เช่น Def ${name.value} (A, B) { ... }`);
+      const params = [];
+      if (this.isOp(')')) {
+        this.nxt();
+      } else {
+        for (;;) {
+          const p = this.cur();
+          if (!this.plainName(p)) this.err('ชื่อค่าที่รับในวงเล็บของ Def ต้องเป็นชื่อตัวแปร');
+          if (params.includes(p.value)) this.err(`ชื่อ '${p.value}' ซ้ำในรายการค่าที่รับ`, p);
+          params.push(this.nxt().value);
+          if (this.isOp(',')) { this.nxt(); continue; }
+          if (this.isOp(')')) { this.nxt(); break; }
+          this.err(`ในวงเล็บของ Def ต้องคั่นด้วย , หรือปิดด้วย ) แต่เจอ ${_desc(this.cur())}`);
+        }
+      }
+      const body = this.parseBlock();
+      if (this.isOp(';')) this.nxt();
+      return ['def', name.value, params, body, tok];
+    }
+    parseIf() {
+      const tok = this.nxt();
+      this.expectOp('(', 'หลัง If ต้องมี ( เงื่อนไข ) เช่น If (A = B) { ... }');
+      const cond = this.parseExpr();
+      this.expectOp(')', 'ลืมปิดวงเล็บ ) ของเงื่อนไข If');
+      const then = this.parseBlock();
+      let els = null;
+      if (this.kw() === 'else') {
+        this.nxt();
+        els = this.kw() === 'if' ? [this.parseIf()] : this.parseBlock();
+      }
+      if (this.isOp(';')) this.nxt();
+      return ['if', cond, then, els, tok];
+    }
+    parseLoop() {
+      const tok = this.nxt();
+      this.expectOp('(', 'หลัง Loop ต้องมี ( จำนวนรอบ ) เช่น Loop (3) { ... }');
+      const cnt = this.parseExpr();
+      this.expectOp(')', 'ลืมปิดวงเล็บ ) ของจำนวนรอบ Loop');
+      const body = this.parseBlock();
+      if (this.isOp(';')) this.nxt();
+      return ['loop', cnt, body, tok];
+    }
+    parseExpr() {
+      const k = this.kw();
+      if (GATES.includes(k)) {
+        const tok = this.nxt();
+        if (this.cur().kind === 'EQ') {
+          this.nxt();
+          return ['gate', k, this.parseChain(), tok];
+        }
+        if (this.isOp('(')) return ['gatefn', k, this.parseArgs(false), tok];
+        this.err(`หลัง ${tok.value} ต้องตามด้วย = (เช่น ${tok.value} = (A = B)) หรือ ( ) (เช่น ${tok.value}(A, B))`);
+      }
+      return this.parseChain();
+    }
+    parseChain() {
+      const first = this.cur();
+      const items = [this.parseArith()], ops = [];
+      while (this.cur().kind === 'EQ' || this.cur().kind === 'NE') {
+        ops.push(this.nxt().kind);
+        items.push(this.parseArith());
+      }
+      return ops.length === 0 ? items[0] : ['chain', items, ops, first];
+    }
+    parseArith() {
+      let left = this.parseTerm();
+      while (this.cur().kind === 'OP' && (this.cur().value === '+' || this.cur().value === '-')) {
+        const op = this.nxt();
+        left = ['bin', op.value, left, this.parseTerm(), op];
+      }
+      return left;
+    }
+    parseTerm() {
+      let left = this.parseUnary();
+      while (this.cur().kind === 'OP' && (this.cur().value === '*' || this.cur().value === '/')) {
+        const op = this.nxt();
+        left = ['bin', op.value, left, this.parseUnary(), op];
+      }
+      return left;
+    }
+    parseUnary() {
+      if (this.cur().kind === 'OP' && (this.cur().value === '+' || this.cur().value === '-')) {
+        const op = this.nxt();
+        const e = this.parseUnary();
+        return op.value === '-' ? ['neg', e, op] : e;
+      }
+      return this.parsePrimary();
+    }
+    parsePrimary() {
+      const c = this.cur();
+      if (c.kind === 'NUM' || c.kind === 'STR') { this.nxt(); return ['lit', c.value]; }
+      if (c.kind === 'ID') {
+        const k = this.kw();
+        if (k !== null && FUNCS.includes(k)) {
+          this.nxt();
+          if (!this.isOp('(')) this.err(`หลัง ${c.value} ต้องมีวงเล็บ ( ) เช่น ${c.value}(...)`);
+          return ['call', k, this.parseArgs(k === 'btd' || k === 'dty'), c];
+        }
+        if (k !== null && GATES.includes(k)) {
+          this.err(`${c.value} ต้องเขียนเป็นนิพจน์เต็ม เช่น ${c.value} = (A = B) หรือ ${c.value}(A, B) (ใส่ในวงเล็บถ้าจะรวมกับการคำนวณ)`);
+        }
+        if (k === 'if' || k === 'else' || k === 'loop' || k === 'def' || k === 'ret') {
+          this.err(`ใช้ ${c.value} ภายในนิพจน์ไม่ได้`);
+        }
+        if (k === null && c.value !== TRUE_W && c.value !== FALSE_W && this.peek().kind === 'OP' && this.peek().value === '(') {
+          this.nxt();
+          return ['ucall', c.value, this.parseArgs(false), c];
+        }
+        this.nxt();
+        if (c.value === TRUE_W) return ['lit', true];
+        if (c.value === FALSE_W) return ['lit', false];
+        return ['var', c.value, c];
+      }
+      if (c.kind === 'OP' && c.value === '[') {
+        this.nxt();
+        const name = this.cur();
+        if (!this.plainName(name)) this.err('ในกล่อง [ ] ต้องขึ้นต้นด้วยชื่อตัวแปร เช่น [X.0]');
+        this.nxt();
+        if (!this.isOp('.')) this.err(`หลังชื่อ ${name.value} ต้องมีจุดแล้วตามด้วยเลขตำแหน่ง เช่น [${name.value}.0] (จุดต้องติดกับชื่อตัวแปร)`);
+        this.nxt();
+        const ix = this.cur();
+        let inode;
+        if (ix.kind === 'NUM' && typeof ix.value === 'bigint') {
+          this.nxt();
+          inode = ['lit', ix.value];
+        } else if (this.plainName(ix)) {
+          this.nxt();
+          inode = ['var', ix.value, ix];
+        } else {
+          this.err(`หลังจุดต้องเป็นเลขตำแหน่งจำนวนเต็ม หรือชื่อตัวแปร เช่น [${name.value}.0]`);
+        }
+        this.expectOp(']', 'ลืมปิดกล่อง ] ให้ครบคู่', c);
+        return ['index', name.value, inode, c];
+      }
+      if (c.kind === 'OP' && c.value === '(') {
+        this.nxt();
+        const e = this.parseExpr();
+        this.expectOp(')', 'ลืมปิดวงเล็บ ) ให้ครบคู่', c);
+        return e;
+      }
+      this.err(`ไวยากรณ์ผิด: ตรงนี้ควรเป็นตัวเลข ข้อความ ตัวแปร หรือนิพจน์ แต่เจอ ${_desc(c)}`);
+    }
+    parseArgs(assignOk) {
+      const o = this.expectOp('(', 'ต้องมีวงเล็บ (');
+      const args = [];
+      if (this.isOp(')')) { this.nxt(); return args; }
+      for (;;) {
+        const c = this.cur();
+        if (assignOk && args.length === 0 && c.kind === 'ID' && this.kw() === null
+            && this.peek().kind === 'EQ' && c.value !== TRUE_W && c.value !== FALSE_W) {
+          this.nxt();
+          this.nxt();
+          args.push(['assign', c.value, this.parseExpr(), c]);
+        } else {
+          args.push(this.parseExpr());
+        }
+        if (this.isOp(',')) { this.nxt(); continue; }
+        if (this.isOp(')')) { this.nxt(); return args; }
+        this.err(`ในวงเล็บต้องคั่นด้วย , หรือปิดด้วย ) แต่เจอ ${_desc(this.cur())}`, this.cur().kind === 'EOF' ? o : null);
+      }
+    }
+  }
+
+  // ---------- Interpreter ----------
+  class Interp {
+    constructor(host) {
+      this.vars = new Map();
+      this.funcs = new Map();
+      this.locals = null;
+      this.depth = 0;
+      this.host = host;
+      this.steps = 0;
+      this.maxSteps = host.maxSteps || 3000000;
+      this.outChars = 0;
+      this.maxOut = host.maxOut || 300000;
+      this.gw = 16; this.gh = 16; this.gridInit = false;
+    }
+    lookup(name) { return this.locals !== null && this.locals.has(name) ? this.locals.get(name) : this.vars.get(name); }
+    known(name) { return (this.locals !== null && this.locals.has(name)) || this.vars.has(name); }
+    put(name, v) { (this.locals !== null ? this.locals : this.vars).set(name, v); }
+    write(s) {
+      this.outChars += s.length;
+      if (this.outChars > this.maxOut) throw new RunbitError('ผลลัพธ์ยาวเกินไป หยุดให้อัตโนมัติ');
+      this.host.write(s);
+    }
+    tick() {
+      if (++this.steps > this.maxSteps) {
+        throw new RunbitError(`โปรแกรมทำงานนานเกินไป (เกิน ${this.maxSteps.toLocaleString('en-US')} ขั้นตอน) หยุดให้อัตโนมัติ`);
+      }
+    }
+    err(msg, tok) { return tok ? new RunbitError(msg, tok.line, tok.col) : new RunbitError(msg); }
+
+    run(src) {
+      const prog = new Parser(tokenize(src)).parseProgram();
+      for (const st of prog) if (st[0] === 'def') this.funcs.set(st[1], [st[2], st[3]]);
+      this.execBlock(prog);
+    }
+    execBlock(stmts) { for (const st of stmts) this.exec(st); }
+
+    exec(st) {
+      this.tick();
+      const k = st[0];
+      if (k === 'assign') {
+        this.ev(st);
+      } else if (k === 'def') {
+        this.funcs.set(st[1], [st[2], st[3]]);
+      } else if (k === 'massign') {
+        const names = st[1], v = this.ev(st[2]), tok = st[3];
+        if (!(v instanceof Tuple)) {
+          throw this.err(`ฝั่งขวามี 1 ค่า แต่ตัวแปรมี ${names.length} ตัว (ฝั่งขวาต้องเป็นชุดคำสั่งที่ Ret หลายค่า หรือ Bits(...))`, tok);
+        }
+        if (v.items.length !== names.length) {
+          const hint = st[2][0] === 'call' && st[2][1] === 'bits' ? ' (ถ้าใช้ Bits ลองใส่ความกว้าง เช่น Bits(x, 4))' : '';
+          throw this.err(`ฝั่งขวาให้ ${v.items.length} ค่า แต่ตัวแปรมี ${names.length} ตัว${hint}`, tok);
+        }
+        names.forEach((nm, i) => this.put(nm, v.items[i]));
+      } else if (k === 'ret') {
+        if (this.locals === null) throw this.err('Ret ใช้ได้เฉพาะภายในบล็อก Def', st[2]);
+        const vals = st[1].map((a) => this.ev(a));
+        throw new ReturnSignal(vals.length === 0 ? '' : vals.length === 1 ? vals[0] : new Tuple(vals));
+      } else if (k === 'expr') {
+        const e = st[1];
+        const v = this.ev(e);
+        if (e[0] === 'gate' || e[0] === 'gatefn') this.write(fmt(v) + '\n');
+      } else if (k === 'if') {
+        if (truthy(this.ev(st[1]))) this.execBlock(st[2]);
+        else if (st[3] !== null) this.execBlock(st[3]);
+      } else if (k === 'loop') {
+        let n = this.ev(st[1]);
+        if (typeof n === 'boolean' || typeof n === 'string' || isSeq(n) || (typeof n === 'number' && !Number.isInteger(n))) {
+          throw this.err('จำนวนรอบของ Loop ต้องเป็นจำนวนเต็ม', st[3]);
+        }
+        n = typeof n === 'number' ? BigInt(n) : n;
+        if (n < 0n) throw this.err('จำนวนรอบของ Loop ต้องไม่ติดลบ', st[3]);
+        if (n > BigInt(MAX_LOOP)) throw this.err(`จำนวนรอบมากเกินไป (สูงสุด ${MAX_LOOP.toLocaleString('en-US')} รอบ)`, st[3]);
+        const cnt = Number(n);
+        for (let i = 1; i <= cnt; i++) {
+          this.tick();
+          this.put('_', BigInt(i));
+          this.execBlock(st[2]);
+        }
+      }
+    }
+
+    ev(n) {
+      const k = n[0];
+      if (k === 'lit') return n[1];
+      if (k === 'var') {
+        if (!this.known(n[1])) throw this.err(`ตัวแปร '${n[1]}' ยังไม่ได้กำหนดค่า (ต้องเขียน ${n[1]} = ...; ก่อนใช้)`, n[2]);
+        return this.lookup(n[1]);
+      }
+      if (k === 'assign') {
+        const v = this.ev(n[2]);
+        this.put(n[1], v);
+        return v;
+      }
+      if (k === 'neg') {
+        const v = this.ev(n[1]);
+        if (typeof v === 'string' || isSeq(v)) throw this.err('ใส่เครื่องหมายลบหน้าข้อความหรือชุดค่าไม่ได้', n[2]);
+        if (typeof v === 'boolean') return v ? -1n : 0n;
+        return -v;
+      }
+      if (k === 'bin') return this.arith(n[1], this.ev(n[2]), this.ev(n[3]), n[4]);
+      if (k === 'chain') return this.pieces(n).every(Boolean);
+      if (k === 'gate') {
+        const ps = this.pieces(n[2]);
+        if (n[1] === 'and') return ps.every(Boolean);
+        if (n[1] === 'or') return ps.some(Boolean);
+        return ps.filter(Boolean).length % 2 === 1;
+      }
+      if (k === 'gatefn') {
+        if (n[2].length === 0) throw this.err(`${n[1].toUpperCase()}( ) ต้องมีอย่างน้อย 1 ค่า`, n[3]);
+        const vs = n[2].map((a) => truthy(this.ev(a)));
+        if (n[1] === 'and') return vs.every(Boolean);
+        if (n[1] === 'or') return vs.some(Boolean);
+        return vs.filter(Boolean).length % 2 === 1;
+      }
+      if (k === 'index') {
+        const name = n[1], tok = n[3];
+        if (!this.known(name)) throw this.err(`ตัวแปร '${name}' ยังไม่ได้กำหนดค่า (ต้องเขียน ${name} = Mr(...); ก่อนใช้)`, tok);
+        const lst = this.lookup(name);
+        if (!Array.isArray(lst)) throw this.err(`'${name}' ไม่ใช่ชุดที่สร้างด้วย Mr จึงใช้ [${name}.ตำแหน่ง] ไม่ได้`, tok);
+        const i = this.ev(n[2]);
+        if (typeof i !== 'bigint') throw this.err('ตำแหน่งต้องเป็นจำนวนเต็ม (เริ่มนับที่ 0)', tok);
+        if (i < 0n || i >= BigInt(lst.length)) {
+          const rng = lst.length ? `ใช้ได้ตั้งแต่ 0 ถึง ${lst.length - 1}` : 'ชุดนี้ว่างเปล่า';
+          throw this.err(`ตำแหน่ง ${i} เกินช่วง ชุด '${name}' มี ${lst.length} ตัว ${rng}`, tok);
+        }
+        return lst[Number(i)];
+      }
+      if (k === 'call') return this.call(n);
+      if (k === 'ucall') return this.ucall(n);
+      throw this.err('นิพจน์ที่ไม่รู้จัก');
+    }
+
+    ucall(n) {
+      const name = n[1], args = n[2], tok = n[3];
+      if (!this.funcs.has(name)) throw this.err(`ไม่พบชุดคำสั่ง '${name}' (ต้องประกาศด้วย Def ${name} (...) { ... } ก่อน)`, tok);
+      const [params, body] = this.funcs.get(name);
+      if (args.length !== params.length) throw this.err(`ชุดคำสั่ง ${name} รับ ${params.length} ค่า แต่ใส่มา ${args.length} ค่า`, tok);
+      const vals = args.map((a) => this.ev(a));
+      if (this.depth >= 100) throw this.err('เรียกชุดคำสั่งซ้อนกันลึกเกิน 100 ชั้น (ชุดคำสั่งเรียกตัวเองไม่จบหรือเปล่า?)', tok);
+      const saved = this.locals;
+      this.locals = new Map(params.map((p, i) => [p, vals[i]]));
+      this.depth++;
+      try {
+        this.execBlock(body);
+        return '';
+      } catch (r) {
+        if (r instanceof ReturnSignal) return r.value;
+        throw r;
+      } finally {
+        this.locals = saved;
+        this.depth--;
+      }
+    }
+
+    pieces(n) {
+      if (n[0] !== 'chain') return [truthy(this.ev(n))];
+      const vals = n[1].map((i) => this.ev(i));
+      const out = [];
+      n[2].forEach((op, j) => {
+        const r = equal(vals[j], vals[j + 1]);
+        out.push(op === 'EQ' ? r : !r);
+      });
+      return out;
+    }
+
+    arith(op, a, b, tok) {
+      if (isSeq(a) || isSeq(b)) throw this.err('คำนวณกับชุดค่าหลายค่าโดยตรงไม่ได้ ให้แยกก่อนด้วย A, B = ...;', tok);
+      if (op === '+' && (typeof a === 'string' || typeof b === 'string')) return fmt(a) + fmt(b);
+      if (typeof a === 'string' || typeof b === 'string') {
+        throw this.err(`ใช้ '${op}' กับข้อความไม่ได้ (ข้อความใช้ได้เฉพาะ + เพื่อต่อกัน)`, tok);
+      }
+      if (typeof a === 'boolean') a = a ? 1n : 0n;
+      if (typeof b === 'boolean') b = b ? 1n : 0n;
+      const bothInt = typeof a === 'bigint' && typeof b === 'bigint';
+      if (op === '+') return bothInt ? a + b : Number(a) + Number(b);
+      if (op === '-') return bothInt ? a - b : Number(a) - Number(b);
+      if (op === '*') return bothInt ? a * b : Number(a) * Number(b);
+      if ((typeof b === 'bigint' && b === 0n) || (typeof b === 'number' && b === 0)) throw this.err('หารด้วยศูนย์ไม่ได้', tok);
+      if (bothInt) return a % b === 0n ? a / b : Number(a) / Number(b);
+      return Number(a) / Number(b);
+    }
+
+    binText(v, tok, label) {
+      let s;
+      if (typeof v === 'boolean') s = v ? '1' : '0';
+      else if (typeof v === 'bigint' && v >= 0n) s = v.toString();
+      else if (typeof v === 'string') s = v.trim();
+      else s = fmt(v);
+      if (!s || /[^01]/.test(s)) {
+        throw this.err(`${label}: '${fmt(v)}' ไม่ใช่เลขฐานสอง (ต้องมีแต่ 0 กับ 1) — ถ้าเป็นเลขฐาน 10 ให้แปลงก่อนด้วย Dty() เช่น Bits(Dty(5), 4)`, tok);
+      }
+      return s;
+    }
+
+    bitfn(name, args, tok) {
+      const label = name === 'bit' ? 'Bit' : 'Bits';
+      const vals = args.map((a) => this.ev(a));
+      if (name === 'bit' && vals.length === 1) {
+        const v = vals[0];
+        if (typeof v === 'string') {
+          if (v.trim() === '0' || v.trim() === '1') return BigInt(v.trim());
+          throw this.err(`Bit: '${v}' แปลงเป็นบิตไม่ได้ (ต้องเป็น 0 หรือ 1)`, tok);
+        }
+        if (v instanceof Tuple) throw this.err('Bit ใช้กับชุดค่าหลายค่าไม่ได้', tok);
+        return truthy(v) ? 1n : 0n;
+      }
+      if (name === 'bit' && vals.length === 2) {
+        const s = this.binText(vals[0], tok, label), i = vals[1];
+        if (typeof i !== 'bigint' || i < 0n) throw this.err('Bit: ตำแหน่งบิตต้องเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป (0 = บิตขวาสุด)', tok);
+        return i < BigInt(s.length) ? BigInt(s[s.length - 1 - Number(i)]) : 0n;
+      }
+      if (name === 'bits' && (vals.length === 1 || vals.length === 2)) {
+        let s = this.binText(vals[0], tok, label);
+        if (vals.length === 2) {
+          const w = vals[1];
+          if (typeof w !== 'bigint' || !(w >= 1n && w <= 64n)) throw this.err('Bits: ความกว้างต้องเป็นจำนวนเต็ม 1 ถึง 64', tok);
+          s = s.padStart(Number(w), '0');
+        }
+        return new Tuple(Array.from(s).map((ch) => BigInt(ch)));
+      }
+      throw this.err(name === 'bit' ? 'Bit ใช้ได้แบบ Bit(x) หรือ Bit(x, ตำแหน่ง)' : 'Bits ใช้ได้แบบ Bits(x) หรือ Bits(x, ความกว้าง)', tok);
+    }
+
+    colorOf(v, tok) {
+      if (v === false || v === 0n) return null;
+      if (v === true || v === 1n) return COLORS.R;
+      if (typeof v === 'string') {
+        const t = v.trim();
+        if (/^#[0-9a-fA-F]{6}$/.test(t)) return t;
+        if (t === '-' || t.toLowerCase() === 'off') return null;
+        if (t.length === 1 && COLORS[t.toUpperCase()]) return COLORS[t.toUpperCase()];
+      }
+      throw this.err(`Px: ไม่รู้จักสี '${fmt(v)}' ใช้ตัวย่อ R แดง, O ส้ม, Y เหลือง, G เขียว, C ฟ้า, B น้ำเงิน, P ม่วง, M ชมพู, N น้ำตาล, W ขาว, K ดำ, A เทา หรือ 0 = ปิด, 1 = แดง`, tok);
+    }
+
+    mrfn(args, tok) {
+      const out = [];
+      for (const a of args) {
+        if (a[0] === 'bin' && a[1] === '-' && a[2][0] === 'lit' && a[3][0] === 'lit'
+            && typeof a[2][1] === 'bigint' && typeof a[3][1] === 'bigint') {
+          const lo = a[2][1], hi = a[3][1];
+          const step = lo <= hi ? 1n : -1n;
+          const size = (hi >= lo ? hi - lo : lo - hi) + 1n;
+          if (size > BigInt(MAX_LOOP)) throw this.err(`ช่วงใหญ่เกินไป (สูงสุด ${MAX_LOOP.toLocaleString('en-US')} ตัว)`, tok);
+          for (let x = lo; step > 0n ? x <= hi : x >= hi; x += step) out.push(x);
+          continue;
+        }
+        const v = this.ev(a);
+        if (isSeq(v)) throw this.err('Mr ใส่ชุดซ้อนชุดไม่ได้ (รับได้เฉพาะตัวเลขกับข้อความ)', tok);
+        if (typeof v === 'boolean') throw this.err('Mr รับเฉพาะตัวเลขกับข้อความ ถ้าเป็นจริง/เท็จ ให้แปลงด้วย Bit() ก่อน', tok);
+        out.push(v);
+      }
+      return out;
+    }
+
+    call(n) {
+      const name = n[1], args = n[2], tok = n[3];
+      const label = { ipt: 'Ipt', dy: 'Dy', btd: 'BtD', dty: 'Dty', cr: 'Cr', not: 'NOT', bit: 'Bit', bits: 'Bits', mr: 'Mr', px: 'Px', gd: 'Gd' }[name];
+      if (name === 'bit' || name === 'bits') return this.bitfn(name, args, tok);
+      if (name === 'mr') return this.mrfn(args, tok);
+      if (name === 'gd') {
+        const vs = args.map((a) => this.ev(a));
+        if (vs.length !== 2 || !vs.every((v) => typeof v === 'bigint')) throw this.err('Gd ต้องมีความกว้างและความสูงเป็นจำนวนเต็ม เช่น Gd(16, 16)', tok);
+        if (vs[0] < 1n || vs[1] < 1n || vs[0] > 64n || vs[1] > 64n) throw this.err('Gd: ขนาดต้องอยู่ระหว่าง 1 ถึง 64', tok);
+        this.gw = Number(vs[0]); this.gh = Number(vs[1]); this.gridInit = true;
+        if (this.host.grid) this.host.grid(this.gw, this.gh);
+        return '';
+      }
+      if (name === 'px') {
+        const vs = args.map((a) => this.ev(a));
+        if (vs.length !== 3) throw this.err('Px ต้องมี 3 ค่า: ตำแหน่ง x, ตำแหน่ง y, สี เช่น Px(3, 5, "R")', tok);
+        if (typeof vs[0] !== 'bigint' || typeof vs[1] !== 'bigint') throw this.err('Px: x และ y ต้องเป็นจำนวนเต็ม', tok);
+        const x = vs[0], y = vs[1];
+        if (x < 0n || y < 0n || x >= BigInt(this.gw) || y >= BigInt(this.gh)) {
+          throw this.err(`Px: ตำแหน่ง (${x}, ${y}) อยู่นอกกริด กริดกว้าง ${this.gw} สูง ${this.gh} ใช้ x ได้ 0 ถึง ${this.gw - 1} และ y ได้ 0 ถึง ${this.gh - 1}`, tok);
+        }
+        const css = this.colorOf(vs[2], tok);
+        if (!this.gridInit) { this.gridInit = true; if (this.host.grid) this.host.grid(this.gw, this.gh); }
+        if (this.host.px) this.host.px(Number(x), Number(y), css);
+        return '';
+      }
+      if (name === 'dy') {
+        const vals = args.map((a) => this.ev(a));
+        this.write(vals.map(fmt).join(' ') + '\n');
+        return vals.length ? vals[vals.length - 1] : '';
+      }
+      if (name === 'ipt') {
+        if (args.length > 1) throw this.err('Ipt รับข้อความถามได้อย่างมาก 1 ค่า เช่น Ipt("ชื่อ: ")', tok);
+        const prompt = args.length ? fmt(this.ev(args[0])) : '';
+        const raw = this.host.input(prompt);
+        if (raw === null || raw === undefined) throw this.err('ไม่มีข้อมูลให้ Ipt รับแล้ว (ข้อมูลนำเข้าหมด)', tok);
+        const text = String(raw).trim();
+        if (text.length > 1 && Array.from(text).every(isDigit) && text[0] === '0') return text;
+        const iv = pyInt(text);
+        if (iv !== null) return iv;
+        const fv = pyFloat(text);
+        if (fv !== null) return fv;
+        return text;
+      }
+      if (args.length !== 1) throw this.err(`${label} ต้องมีค่าในวงเล็บ 1 ค่า เช่น ${label}(5)`, tok);
+      let v = this.ev(args[0]);
+      if (isSeq(v)) throw this.err(`${label} ใช้กับชุดค่าหลายค่าไม่ได้ ให้แยกก่อนด้วย A, B = ...;`, tok);
+      if (name === 'not') return !truthy(v);
+      if (name === 'cr') return typeof v === 'string';
+      if (name === 'btd') {
+        if (typeof v === 'boolean') return v ? 1n : 0n;
+        if (typeof v === 'bigint' || typeof v === 'number') return v;
+        const r = parseBtdText(v);
+        if (r === null) throw this.err(`'${v}' ไม่ใช่เลขฐานสองที่ถูกต้อง (ต้องมีแต่ 0 กับ 1 เช่น BtD("1010"))`, tok);
+        return r;
+      }
+      if (name === 'dty') {
+        if (typeof v === 'string') {
+          const r = pyInt(v.trim());
+          if (r === null) throw this.err(`Dty แปลงข้อความ '${v}' ไม่ได้ (ต้องเป็นจำนวนเต็มฐาน 10)`, tok);
+          v = r;
+        }
+        if (typeof v === 'number') {
+          if (!Number.isInteger(v)) throw this.err('Dty แปลงได้เฉพาะจำนวนเต็ม ไม่รองรับทศนิยม', tok);
+          v = BigInt(v);
+        }
+        if (typeof v === 'boolean') v = v ? 1n : 0n;
+        return v.toString(2);
+      }
+      return undefined;
+    }
+  }
+
+  // ---------- ส่วนที่เรียกใช้จากภายนอก ----------
+  function formatError(e, src) {
+    const where = e.line ? ` (บรรทัด ${e.line}, ตำแหน่งที่ ${e.col})` : '';
+    let s = `✖ ข้อผิดพลาด${where}: ${e.msg}`;
+    if (e.line) {
+      const lines = src.split('\n');
+      if (e.line > 0 && e.line <= lines.length) {
+        s += '\n    ' + lines[e.line - 1] + '\n    ' + ' '.repeat(Math.max(0, e.col - 1)) + '^';
+      }
+    }
+    return s;
+  }
+
+  // host: { write(str), input(prompt) -> string | null, maxSteps?, maxOut? }
+  function run(src, host) {
+    const it = new Interp(host);
+    try {
+      it.run(src);
+      return { ok: true };
+    } catch (e) {
+      if (e instanceof RangeError) e = new RunbitError('นิพจน์หรือบล็อกซ้อนกันลึกเกินไป');
+      if (e && e.needInput) return { ok: false, needInput: true, prompt: e.prompt };
+      if (e instanceof RunbitError) return { ok: false, error: e, text: formatError(e, src) };
+      throw e;
+    }
+  }
+
+  const api = { run, formatError, RunbitError };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.Runbit = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var code = $('code'), gut = $('gut'), tout = $('tout'), tin = $('tin'), inl = $('inl'), term = $('term');
+  var cv = $('cv'), gridbox = $('gridbox');
+
+  // ---------- ที่เก็บข้อมูลในเบราว์เซอร์ (ห่อ try/catch เสมอ) ----------
+  function sget(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function sset(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  function sdel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  function jget(k, d) { try { var v = sget(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+
+  function toast(msg) {
+    var t = $('toast'); t.textContent = msg; t.hidden = false;
+    clearTimeout(toast.h); toast.h = setTimeout(function () { t.hidden = true; }, 3200);
+  }
+
+  // ---------- ตัวอย่าง ----------
+  var EXAMPLES = [
+    ['สวัสดี', 'Dy("สวัสดี รันบิต");\n'],
+    ['รับค่าด้วย Ipt', 'name = Ipt("ชื่ออะไร? ");\nDy("สวัสดี", name);\nn = Ipt("ใส่ตัวเลข: ");\nDy(n, "คูณ 2 =", n * 2);\n'],
+    ['ตัวบวกเต็ม (Full Adder)', 'Def FullAdder (A, B, C) {\n  S = XOR(A, B, C);\n  Co = OR(AND(A, B), AND(C, XOR(A, B)));\n  Ret (S, Co);\n}\n\nA = Ipt("A (0 หรือ 1): ");\nB = Ipt("B (0 หรือ 1): ");\nS, Co = FullAdder(A, B, 0);\nDy("ผลรวม =", S, " ตัวทด =", Co);\n'],
+    ['วาดเส้นทแยงมุม', 'Gd(8, 8);\nLoop (8) {\n  Px(_ - 1, _ - 1, "R");\n  Px(8 - _, _ - 1, "B");\n}\n'],
+    ['แถวไฟ Redstone', 'Gd(10, 3);\nLoop (10) {\n  If (_ = 5) {\n    Px(_ - 1, 1, 0);\n  } Else {\n    Px(_ - 1, 1, 1);\n  }\n}\nPx(4, 0, "Y");\nPx(4, 2, "Y");\n'],
+    ['ลดหลั่นสีรุ้ง', 'Gd(7, 7);\nL = Mr("R", "O", "Y", "G", "C", "B", "P");\nLoop (7) {\n  Loop (7) {\n    Px(_ - 1, 0, "W");\n  }\n}\nLoop (7) {\n  Px(_ - 1, _ - 1, "M");\n}\n']
+  ];
+  var sel = $('examples');
+  EXAMPLES.forEach(function (ex, i) { var o = document.createElement('option'); o.value = i; o.textContent = ex[0]; sel.appendChild(o); });
+  sel.addEventListener('change', function () {
+    if (sel.value === '') return;
+    var ex = EXAMPLES[+sel.value];
+    if (code.value.trim() && code.value !== (state.lastSaved || '') && !confirm('แทนที่โค้ดตอนนี้ด้วยตัวอย่าง "' + ex[0] + '" ไหม?')) { sel.value = ''; return; }
+    code.value = ex[1]; $('pname').value = ex[0]; sel.value = ''; onEdit(); clearErr(); draft();
+  });
+
+  // ---------- ตัวแก้ไข + เลขบรรทัด ----------
+  var state = { answers: [], errLine: 0, lastSaved: '', out: '', cells: new Map(), gw: 0, gh: 0, used: false };
+  function renderGutter() {
+    var n = code.value.split('\n').length, html = '';
+    for (var i = 1; i <= n; i++) html += '<div' + (i === state.errLine ? ' class="e"' : '') + '>' + i + '</div>';
+    gut.innerHTML = html; gut.scrollTop = code.scrollTop;
+  }
+  function onEdit() { renderGutter(); }
+  function clearErr() { if (state.errLine) { state.errLine = 0; renderGutter(); } }
+  code.addEventListener('input', function () { clearErr(); onEdit(); draftSoon(); });
+  code.addEventListener('scroll', function () { gut.scrollTop = code.scrollTop; });
+  code.addEventListener('keydown', function (e) {
+    if (e.key === 'Tab') {
+      e.preventDefault(); var s = code.selectionStart;
+      code.value = code.value.slice(0, s) + '  ' + code.value.slice(code.selectionEnd);
+      code.selectionStart = code.selectionEnd = s + 2; onEdit();
+    } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); runFresh(); }
+  });
+  var dt; function draftSoon() { clearTimeout(dt); dt = setTimeout(draft, 600); }
+  function draft() { sset('rbs.draft', JSON.stringify({ name: $('pname').value, code: code.value })); }
+  $('pname').addEventListener('input', draftSoon);
+
+  // ---------- กริดพิกเซล ----------
+  var OFF = null;
+  function cellSize() { return Math.max(6, Math.min(28, Math.floor(340 / Math.max(state.gw, state.gh)))); }
+  function drawGrid() {
+    if (!state.used) { gridbox.hidden = true; return; }
+    gridbox.hidden = false;
+    var cs = cellSize(), W = state.gw * cs, H = state.gh * cs, dpr = window.devicePixelRatio || 1;
+    cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px';
+    var g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var cs0 = getComputedStyle(document.documentElement);
+    var off = cs0.getPropertyValue('--cell-off').trim() || '#1d2630', ln = cs0.getPropertyValue('--cell-line').trim() || '#2b3641';
+    g.fillStyle = off; g.fillRect(0, 0, W, H);
+    state.cells.forEach(function (c, k) {
+      var p = k.split(','); g.fillStyle = c; g.fillRect(+p[0] * cs, +p[1] * cs, cs, cs);
+    });
+    g.strokeStyle = ln; g.lineWidth = 1; g.beginPath();
+    for (var x = 0; x <= state.gw; x++) { g.moveTo(x * cs + .5, 0); g.lineTo(x * cs + .5, H); }
+    for (var y = 0; y <= state.gh; y++) { g.moveTo(0, y * cs + .5); g.lineTo(W, y * cs + .5); }
+    g.stroke();
+  }
+  function pickCell(ev) {
+    var r = cv.getBoundingClientRect(), cs = r.width / state.gw;
+    var x = Math.floor((ev.clientX - r.left) / cs), y = Math.floor((ev.clientY - r.top) / cs);
+    if (x >= 0 && y >= 0 && x < state.gw && y < state.gh) $('coord').textContent = 'x = ' + x + ', y = ' + y;
+  }
+  cv.addEventListener('pointermove', pickCell); cv.addEventListener('click', pickCell);
+
+  // ---------- รันโค้ด ----------
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function runFresh() { state.answers = []; execute(); }
+  function execute() {
+    var out = '', qi = 0;
+    state.cells = new Map(); state.used = false; state.gw = 16; state.gh = 16;
+    var host = {
+      write: function (s) { out += s; },
+      input: function (p) {
+        if (qi < state.answers.length) { var a = state.answers[qi++]; out += p + a + '\n'; return a; }
+        var e = new Error('need'); e.needInput = true; e.prompt = p; throw e;
+      },
+      grid: function (w, h) { state.gw = w; state.gh = h; state.cells = new Map(); state.used = true; },
+      px: function (x, y, c) { var k = x + ',' + y; if (c) state.cells.set(k, c); else state.cells.delete(k); }
+    };
+    var res, crash = null;
+    try { res = Runbit.run(code.value, host); } catch (e) { crash = e; }
+    var html = esc(out), plain = out;
+    clearErr(); inl.hidden = true;
+    if (crash) {
+      html += '<span class="err">\n✖ เกิดข้อผิดพลาดภายในตัวแปลภาษา: ' + esc(String(crash.message || crash)) + '</span>';
+      plain += '\n[ข้อผิดพลาดภายใน] ' + crash.message;
+    } else if (res.needInput) {
+      html += esc(res.prompt); plain += res.prompt;
+    } else if (!res.ok) {
+      html += (out && !/\n$/.test(out) ? '\n' : '') + '<span class="err">' + esc(res.text) + '</span>';
+      plain += (out && !/\n$/.test(out) ? '\n' : '') + res.text;
+      if (res.error && res.error.line) { state.errLine = res.error.line; renderGutter(); }
+    } else if (!out && !state.used) {
+      html = '<span class="dim">(โปรแกรมทำงานเสร็จ ไม่มีผลลัพธ์ ลองใช้ Dy(...); หรือ Px(...); )</span>';
+    } else if (state.used || out) {
+      html += '<span class="dim">' + (out ? '\n' : '') + '— จบการทำงาน —</span>';
+    }
+    state.out = plain;
+    tout.className = ''; tout.innerHTML = html;
+    if (res && res.needInput) { inl.hidden = false; tin.value = ''; term.scrollTop = term.scrollHeight; tin.focus({ preventScroll: false }); }
+    term.scrollTop = term.scrollHeight;
+    drawGrid();
+  }
+  tin.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); state.answers.push(tin.value); execute(); }
+  });
+  term.addEventListener('click', function () { if (!inl.hidden) tin.focus(); });
+  $('run').addEventListener('click', runFresh);
+  $('clear').addEventListener('click', function () {
+    state.answers = []; state.out = ''; state.cells = new Map(); state.used = false; inl.hidden = true;
+    tout.className = 'dim'; tout.textContent = 'กด ▶ รัน เพื่อเริ่ม'; gridbox.hidden = true; clearErr();
+  });
+
+  // ---------- ดาวน์โหลด / เปิดไฟล์ ----------
+  function safeName(ext) {
+    var n = ($('pname').value || 'runbit').trim().replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, '-').slice(0, 40) || 'runbit';
+    return n + ext;
+  }
+  function download(name, text, type) {
+    try {
+      var b = new Blob([text], { type: type + ';charset=utf-8' }), a = document.createElement('a');
+      a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+      toast('ดาวน์โหลด ' + name + ' แล้ว');
+    } catch (e) { toast('ดาวน์โหลดไม่สำเร็จ ลองใหม่อีกครั้ง'); }
+  }
+  $('dlcode').addEventListener('click', function () { $('dlmenu').open = false; download(safeName('.rbt'), code.value, 'text/plain'); });
+  $('dlout').addEventListener('click', function () {
+    $('dlmenu').open = false;
+    if (!state.out) { toast('ยังไม่มีผลลัพธ์ กด ▶ รัน ก่อน'); return; }
+    download(safeName('-output.txt'), state.out + '\n', 'text/plain');
+  });
+  $('openbtn').addEventListener('click', function () { $('dlmenu').open = false; $('filein').click(); });
+  $('filein').addEventListener('change', function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    if (f.size > 500000) { toast('ไฟล์ใหญ่เกินไป'); return; }
+    var r = new FileReader();
+    r.onload = function () { code.value = String(r.result); $('pname').value = f.name.replace(/\.[^.]+$/, '') || 'งานใหม่'; onEdit(); clearErr(); draft(); toast('เปิด ' + f.name + ' แล้ว'); };
+    r.readAsText(f); this.value = '';
+  });
+  document.addEventListener('click', function (e) { var m = $('dlmenu'); if (m.open && !m.contains(e.target)) m.open = false; });
+
+  // ---------- บัญชี ----------
+  var profile = jget('rbs.profile', null);
+  var gistIds = {};
+  function setTab(g) {
+    $('tabL').setAttribute('aria-selected', g ? 'false' : 'true'); $('tabG').setAttribute('aria-selected', g ? 'true' : 'false');
+    $('paneL').hidden = g; $('paneG').hidden = !g;
+  }
+  $('tabL').addEventListener('click', function () { setTab(false); });
+  $('tabG').addEventListener('click', function () { setTab(true); });
+  function renderAcct() {
+    $('acct').textContent = profile ? '👤 ' + profile.name : 'ลงชื่อเข้าใช้';
+    $('acctIn').hidden = !profile; $('acctOut').hidden = !!profile;
+    if (profile) { $('whoName').textContent = profile.name; $('whoMode').textContent = profile.mode === 'github' ? '(GitHub)' : '(เก็บในเครื่องนี้)'; }
+  }
+  function openDlg(d) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function (b) { b.addEventListener('click', function () { b.closest('dialog').close(); }); });
+  $('acct').addEventListener('click', function () { renderAcct(); openDlg($('dAcct')); });
+  $('loginL').addEventListener('click', function () {
+    var n = $('lname').value.trim();
+    if (!n) { toast('กรุณาใส่ชื่อก่อน'); return; }
+    profile = { mode: 'local', name: n }; sset('rbs.profile', JSON.stringify(profile)); renderAcct(); $('dAcct').close(); toast('สวัสดี ' + n);
+  });
+  function gh(path, opt) {
+    opt = opt || {};
+    opt.headers = Object.assign({ Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + profile.token }, opt.headers || {});
+    return fetch('https://api.github.com' + path, opt).then(function (r) {
+      if (r.status === 401) throw new Error('โทเคนไม่ถูกต้องหรือหมดอายุ ลองออกจากระบบแล้วใส่ใหม่');
+      if (r.status === 403 || r.status === 404) throw new Error('GitHub ไม่อนุญาต (โทเคนต้องติ๊กสิทธิ์ gist) รหัส ' + r.status);
+      if (!r.ok) throw new Error('GitHub ตอบกลับผิดปกติ รหัส ' + r.status);
+      return r.json();
+    });
+  }
+  $('loginG').addEventListener('click', function () {
+    var t = $('gtok').value.trim();
+    if (!t) { toast('กรุณาวางโทเคนก่อน'); return; }
+    profile = { mode: 'github', name: '…', token: t };
+    gh('/user').then(function (u) {
+      profile = { mode: 'github', name: u.login, token: t }; sset('rbs.profile', JSON.stringify(profile));
+      $('gtok').value = ''; renderAcct(); $('dAcct').close(); toast('เข้าใช้เป็น ' + u.login);
+    }).catch(function (e) { profile = jget('rbs.profile', null); toast(e.message === 'Failed to fetch' ? 'เชื่อมต่อ GitHub ไม่ได้ ตรวจอินเทอร์เน็ต' : e.message); });
+  });
+  $('logout').addEventListener('click', function () { profile = null; sdel('rbs.profile'); gistIds = {}; renderAcct(); $('dAcct').close(); toast('ออกจากระบบแล้ว'); });
+
+  // ---------- บันทึก / งานของฉัน ----------
+  var PFX = 'RunBit Studio: ';
+  function localKey() { return 'rbs.proj.' + profile.name; }
+  function listGithub() {
+    return gh('/gists?per_page=100').then(function (arr) {
+      gistIds = {};
+      return arr.filter(function (g) { return g.description && g.description.indexOf(PFX) === 0 && g.files && g.files['main.rbt']; })
+        .map(function (g) { var n = g.description.slice(PFX.length); gistIds[n] = g.id; return { name: n, updated: g.updated_at, id: g.id }; });
+    });
+  }
+  function save() {
+    if (!profile) { renderAcct(); openDlg($('dAcct')); toast('ลงชื่อเข้าใช้ก่อนจึงบันทึกงานได้'); return; }
+    var name = ($('pname').value || '').trim() || 'งานใหม่', text = code.value;
+    if (profile.mode === 'local') {
+      var all = jget(localKey(), {}); all[name] = { code: text, updated: new Date().toISOString() };
+      if (!sset(localKey(), JSON.stringify(all))) { toast('บันทึกไม่สำเร็จ (พื้นที่เบราว์เซอร์เต็มหรือถูกปิด) ใช้ดาวน์โหลดแทน'); return; }
+      state.lastSaved = text; toast('บันทึก "' + name + '" แล้ว (ในเครื่องนี้)');
+      return;
+    }
+    toast('กำลังบันทึกไป GitHub…');
+    var p = gistIds[name] ? Promise.resolve() : listGithub();
+    p.then(function () {
+      var files = { 'main.rbt': { content: text || ' ' } };
+      if (gistIds[name]) return gh('/gists/' + gistIds[name], { method: 'PATCH', body: JSON.stringify({ files: files }) });
+      return gh('/gists', { method: 'POST', body: JSON.stringify({ description: PFX + name, public: false, files: files }) })
+        .then(function (g) { gistIds[name] = g.id; });
+    }).then(function () { state.lastSaved = text; toast('บันทึก "' + name + '" ไป GitHub แล้ว'); })
+      .catch(function (e) { toast(e.message === 'Failed to fetch' ? 'เชื่อมต่อ GitHub ไม่ได้' : e.message); });
+  }
+  $('save').addEventListener('click', save);
+  document.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) { e.preventDefault(); save(); } });
+
+  function renderProjects(items) {
+    var ul = $('plist'); ul.innerHTML = '';
+    $('pempty').hidden = items.length > 0;
+    items.forEach(function (it) {
+      var li = document.createElement('li'), sp = document.createElement('span'), sm = document.createElement('small');
+      sp.textContent = it.name; sm.textContent = it.updated ? new Date(it.updated).toLocaleString('th-TH') : '';
+      sp.appendChild(sm);
+      var ob = document.createElement('button'); ob.className = 'btn'; ob.textContent = 'เปิด'; ob.type = 'button';
+      var db = document.createElement('button'); db.className = 'btn'; db.textContent = 'ลบ'; db.type = 'button';
+      ob.addEventListener('click', function () { openProject(it); });
+      db.addEventListener('click', function () { delProject(it); });
+      li.appendChild(sp); li.appendChild(ob); li.appendChild(db); ul.appendChild(li);
+    });
+  }
+  function showProjects() {
+    if (!profile) { renderAcct(); openDlg($('dAcct')); toast('ลงชื่อเข้าใช้ก่อนจึงดูงานของฉันได้'); return; }
+    openDlg($('dProj'));
+    if (profile.mode === 'local') {
+      var all = jget(localKey(), {});
+      renderProjects(Object.keys(all).map(function (n) { return { name: n, updated: all[n].updated }; }).sort(function (a, b) { return a.updated < b.updated ? 1 : -1; }));
+    } else {
+      $('plist').innerHTML = ''; $('pempty').hidden = true; toast('กำลังโหลดจาก GitHub…');
+      listGithub().then(renderProjects).catch(function (e) { toast(e.message === 'Failed to fetch' ? 'เชื่อมต่อ GitHub ไม่ได้' : e.message); });
+    }
+  }
+  $('mine').addEventListener('click', showProjects);
+  function openProject(it) {
+    function put(text) { code.value = text; $('pname').value = it.name; state.lastSaved = text; onEdit(); clearErr(); draft(); $('dProj').close(); toast('เปิด "' + it.name + '" แล้ว'); }
+    if (profile.mode === 'local') { var a = jget(localKey(), {}); if (a[it.name]) put(a[it.name].code); return; }
+    gh('/gists/' + it.id).then(function (g) {
+      var f = g.files['main.rbt'];
+      if (f && f.truncated && f.raw_url) return fetch(f.raw_url).then(function (r) { return r.text(); }).then(put);
+      put(f ? f.content : '');
+    }).catch(function (e) { toast(e.message); });
+  }
+  function delProject(it) {
+    if (!confirm('ลบ "' + it.name + '" ถาวรใช่ไหม?')) return;
+    if (profile.mode === 'local') { var a = jget(localKey(), {}); delete a[it.name]; sset(localKey(), JSON.stringify(a)); showProjects(); return; }
+    gh('/gists/' + it.id, { method: 'DELETE' }).catch(function (e) { if (!/204/.test(e.message)) throw e; }).then(function () { delete gistIds[it.name]; showProjects(); })
+      .catch(function (e) { toast(e.message); });
+  }
+
+  // ---------- เริ่มต้น ----------
+  var d = jget('rbs.draft', null);
+  if (d && typeof d.code === 'string' && d.code.trim()) { code.value = d.code; $('pname').value = d.name || 'งานใหม่'; }
+  else { code.value = EXAMPLES[1][1]; }
+  state.lastSaved = code.value;
+  renderGutter(); renderAcct();
+  window.addEventListener('resize', drawGrid);
+  window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').addEventListener && window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawGrid);
+})();
+</script>
+</body>
+</html>
